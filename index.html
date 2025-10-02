@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF--8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React CRUD App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Nothing UI Theme -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive dashboard. The structure flows from a high-level project overview to a detailed component-level analysis, allowing users to explore at their own pace. Key sections include: an overview with key metrics, an interactive visualization of the project architecture, a deep-dive into each component's role, a step-by-step breakdown of the CRUD workflow, and a chart-based analysis of the technologies used. This thematic structure was chosen over a linear one to better facilitate non-linear exploration and understanding of how different parts of the project connect. -->
+    <!-- Visualization & Content Choices: 
+        - Project Structure (Report Info) -> Organize (Goal) -> HTML/CSS File Tree (Viz Method) -> Non-interactive (Interaction) -> Visually represents the project's modular structure clearly without complex libraries. (Method: HTML/CSS with Tailwind).
+        - CRUD Workflow (Report Info) -> Organize/Change (Goal) -> HTML/CSS Step Diagram (Viz Method) -> Non-interactive (Interaction) -> Clearly illustrates the sequence of user actions and data flow in a linear, easy-to-follow visual narrative. (Method: HTML/CSS with Tailwind).
+        - Component Roles (Report Info) -> Organize/Inform (Goal) -> Interactive Tabbed View (Viz Method) -> Click to reveal info (Interaction) -> Encourages user engagement and allows for focused learning on each specific part of the codebase. (Method: Vanilla JS + HTML/CSS).
+        - NO SVG or Mermaid were used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        :root {
+            --n-bg: #0b0b0b;
+            --n-surface: rgba(255, 255, 255, 0.03);
+            --n-glass: rgba(255, 255, 255, 0.06);
+            --n-muted: #9aa0a6;
+            --n-text: #F5F5F7;
+            --n-accent: #00FF7A;
+            --n-motion-med: 260ms;
+            --n-radius-md: 14px;
+            --n-radius-sm: 8px;
+            --n-font-brand: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            --n-mono: "Roboto Mono", monospace;
+        }
+        body { font-family: var(--n-font-brand); background: linear-gradient(180deg, var(--n-bg), #070707 60%); color: var(--n-text); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        .font-mono { font-family: var(--n-mono); }
+        .h-hero { font-family: var(--n-mono); letter-spacing: -0.02em; line-height: 1; color: var(--n-text); }
+        .n-card { background: var(--n-surface); border-radius: var(--n-radius-md); border: 1px solid rgba(255, 255, 255, 0.04); padding: 1.5rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); }
+        @media (min-width: 768px) { .n-card { padding: 2rem; } }
+        .file-tree { font-family: var(--n-mono); color: var(--n-muted); }
+        .file-tree div { padding-left: 1.5rem; position: relative; }
+        .file-tree div::before { content: ''; position: absolute; top: 0; left: 0.5rem; width: 1px; height: 100%; background-color: rgba(255, 255, 255, 0.1); }
+        .file-tree div:last-child::before { height: 0.8rem; }
+        .file-tree span { position: relative; }
+        .file-tree span::before { content: ''; position: absolute; top: 0.8rem; left: -1rem; width: 0.75rem; height: 1px; background-color: rgba(255, 255, 255, 0.1); }
+        .tab-btn { transition: all 0.2s ease-in-out; border-bottom: 2px solid transparent; color: var(--n-muted); }
+        .tab-btn.active { color: var(--n-accent); border-color: var(--n-accent); }
+        .glyph { width: 54px; height: 10px; border-radius: 10px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); position: relative; box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.6); overflow: visible; display: inline-block; vertical-align: middle; }
+        .glyph::after { content: ""; position: absolute; left: 6px; top: 2px; width: 42px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(0, 255, 122, 0.18), rgba(0, 208, 255, 0.12)); box-shadow: 0 0 18px rgba(0, 255, 122, 0.14), 0 0 32px rgba(0, 208, 255, 0.06); transform-origin: center; animation: glyph-pulse 1.2s cubic-bezier(.4, 0, .2, 1) infinite; }
+        @keyframes glyph-pulse { 0% { transform: scaleX(0.75); opacity: 0.65 } 50% { transform: scaleX(1.02); opacity: 1 } 100% { transform: scaleX(0.85); opacity: 0.7 } }
+    </style>
+</head>
+<body class="antialiased p-4 sm:p-6 md:p-8">
+
+    <div class="container mx-auto max-w-5xl">
+        
+        <header class="text-center mb-12 space-y-4">
+            <h1 class="h-hero text-4xl sm:text-5xl lg:text-6xl">React CRUD App</h1>
+            <div class="glyph mx-auto"></div>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">A modern, interactive dashboard for managing a film database, built with React and styled with a minimalist, dark aesthetic.</p>
+        </header>
+
+        <main class="space-y-8 md:space-y-12">
+            
+            <section id="architecture" class="n-card">
+                <h2 class="text-2xl font-bold font-mono mb-4 text-center sm:text-left">Project Structure</h2>
+                <div class="flex flex-col sm:flex-row gap-8 items-center">
+                    <div class="sm:w-1/2 w-full">
+                        <p class="text-gray-400 mb-6">The project is organized into a modular structure to separate concerns, making the codebase cleaner and more maintainable. API logic, reusable components, and global state are kept in distinct directories.</p>
+                    </div>
+                    <div class="sm:w-1/2 w-full bg-[var(--n-glass)] p-6 rounded-lg file-tree border border-white/5">
+                        <span class="text-white">/my-crud-app</span>
+                        <div>
+                            <span class="text-white">/src</span>
+                            <div><span class="text-white">/api</span><div><span>filmService.js</span></div></div>
+                            <div><span class="text-white">/components</span><div><span>FilmForm.jsx</span></div><div><span>FilmList.jsx</span></div><div><span>Search.jsx</span></div></div>
+                            <div><span>App.jsx</span></div><div><span>index.css</span></div>
+                        </div>
+                        <div><span>db.json</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="components" class="n-card">
+                <h2 class="text-2xl font-bold text-center font-mono mb-2">Component Deep Dive</h2>
+                <p class="text-center text-gray-400 max-w-3xl mx-auto mb-8">The application's logic is broken down into several key modules. Click on a file to learn about its role.</p>
+                <div class="flex flex-wrap justify-center gap-2 mb-6 border-b border-white/10 pb-4">
+                    <button class="tab-btn active px-4 py-2 text-sm font-semibold uppercase tracking-wider" data-target="tab-app">App.jsx</button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold uppercase tracking-wider" data-target="tab-service">filmService.js</button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold uppercase tracking-wider" data-target="tab-form">FilmForm.jsx</button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold uppercase tracking-wider" data-target="tab-list">FilmList.jsx</button>
+                </div>
+                <div class="tab-content bg-[var(--n-glass)] p-6 rounded-lg border border-white/5 min-h-[120px]">
+                    <div id="tab-app"><h3 class="font-bold text-lg text-white">Main Application Component</h3><p class="mt-2 text-gray-300">This is the root component that manages the application's overall state and logic, including the film list, loading status, errors, and search term. It fetches data and passes state and handler functions as props to its child components, acting as the central hub of the application.</p></div>
+                    <div id="tab-service" class="hidden"><h3 class="font-bold text-lg text-white">API Service Module</h3><p class="mt-2 text-gray-300">This module centralizes all API calls, abstracting the data-fetching logic away from the components. It exports functions for each CRUD operation.</p></div>
+                    <div id="tab-form" class="hidden"><h3 class="font-bold text-lg text-white">Form Component</h3><p class="mt-2 text-gray-300">A controlled component that manages the form for creating and editing films. It adapts its UI for either creating a new film or updating an existing one.</p></div>
+                    <div id="tab-list" class="hidden"><h3 class="font-bold text-lg text-white">List Component</h3><p class="mt-2 text-gray-300">A presentational component responsible for rendering the list of films it receives via props from the main App component.</p></div>
+                </div>
+            </section>
+            
+            <section id="workflow" class="n-card">
+                <h2 class="text-2xl font-bold text-center font-mono mb-2">The CRUD Workflow</h2>
+                <p class="text-center text-gray-400 max-w-3xl mx-auto mb-8">The core functionality revolves around the four CRUD operations. This flow demonstrates how a user interacts with the UI to manage the film database.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="flex-1 p-4 bg-[var(--n-glass)] border border-white/5 rounded-lg"><span class="text-3xl">📥</span><h3 class="font-bold mt-2 uppercase text-sm tracking-widest">1. Read</h3><p class="text-xs text-gray-400 mt-1">On load, the app fetches all films and displays them.</p></div>
+                    <div class="flex-1 p-4 bg-[var(--n-glass)] border border-white/5 rounded-lg"><span class="text-3xl">➕</span><h3 class="font-bold mt-2 uppercase text-sm tracking-widest">2. Create</h3><p class="text-xs text-gray-400 mt-1">User fills form, sending a POST request to add a new film.</p></div>
+                    <div class="flex-1 p-4 bg-[var(--n-glass)] border border-white/5 rounded-lg"><span class="text-3xl">🔄</span><h3 class="font-bold mt-2 uppercase text-sm tracking-widest">3. Update</h3><p class="text-xs text-gray-400 mt-1">User edits a film, sending a PUT request to update data.</p></div>
+                    <div class="flex-1 p-4 bg-[var(--n-glass)] border border-white/5 rounded-lg"><span class="text-3xl">🗑️</span><h3 class="font-bold mt-2 uppercase text-sm tracking-widest">4. Delete</h3><p class="text-xs text-gray-400 mt-1">User deletes a film, sending a DELETE request to remove it.</p></div>
+                </div>
+            </section>
+
+            <section id="demo" class="n-card">
+                <h2 class="text-2xl font-bold text-center font-mono mb-2">Live Application Demo</h2>
+                <p class="text-center text-gray-400 max-w-3xl mx-auto mb-8">Interact with this mini-version of the application to understand its functionality. Add, edit, delete, and search for films below.</p>
+                <div class="bg-[var(--n-glass)] p-4 sm:p-6 rounded-lg border border-white/10">
+                    <div id="demo-form-card" class="mb-6">
+                         <h3 id="demo-form-title" class="text-sm uppercase tracking-widest text-gray-400 mb-4">Add a New Film</h3>
+                         <form id="demo-film-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                             <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="demo-title" class="text-xs font-medium text-gray-400 uppercase">Title</label>
+                                    <input type="text" id="demo-title" placeholder="e.g., The Matrix" class="demo-input w-full mt-1 p-2 border rounded-md">
+                                </div>
+                                <div>
+                                    <label for="demo-director" class="text-xs font-medium text-gray-400 uppercase">Director</label>
+                                    <input type="text" id="demo-director" placeholder="e.g., The Wachowskis" class="demo-input w-full mt-1 p-2 border rounded-md">
+                                </div>
+                                <div>
+                                    <label for="demo-year" class="text-xs font-medium text-gray-400 uppercase">Year</label>
+                                    <input type="number" id="demo-year" placeholder="e.g., 1999" class="demo-input w-full mt-1 p-2 border rounded-md">
+                                </div>
+                             </div>
+                             <div class="md:col-span-3 flex justify-end gap-2 mt-2">
+                                 <button type="button" id="demo-cancel-btn" class="demo-btn demo-btn-secondary hidden">Cancel</button>
+                                 <button type="submit" id="demo-submit-btn" class="demo-btn demo-btn-primary">Add Film</button>
+                             </div>
+                         </form>
+                    </div>
+                    <div class="mb-4">
+                         <input type="text" id="demo-search" placeholder="Search by film name..." class="demo-input w-full p-2 border rounded-md">
+                    </div>
+                    <div id="demo-film-list" class="space-y-4"></div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="text-center mt-12 py-8 border-t border-white/10">
+            <a href="https://drive.google.com/file/d/1nvEL37WHiJpkaMupXylpdh-b0vxFjUo4/view?usp=sharing" class="demo-btn demo-btn-primary inline-block mb-4">Want for yourself? Download here</a>
+            <p class="text-sm text-gray-500">Created by Vanit Jayshreeben Patel</p>
+        </footer>
+    </div>
+
+    <script>
+        // Interactive Tabs for Component Deep Dive
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content > div');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const targetId = button.getAttribute('data-target');
+                tabContents.forEach(content => {
+                    content.id === targetId ? content.classList.remove('hidden') : content.classList.add('hidden');
+                });
+            });
+        });
+
+        // Mini App Demo Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const demoFilms = [
+                { id: 1, title: "Inception", director: "Christopher Nolan", year: 2010 },
+                { id: 2, title: "The Matrix", director: "The Wachowskis", year: 1999 },
+                { id: 3, title: "Parasite", director: "Bong Joon Ho", year: 2019 },
+            ];
+            let editingFilm = null;
+            const filmListEl = document.getElementById('demo-film-list');
+            const formEl = document.getElementById('demo-film-form');
+            const titleInput = document.getElementById('demo-title');
+            const directorInput = document.getElementById('demo-director');
+            const yearInput = document.getElementById('demo-year');
+            const formTitleEl = document.getElementById('demo-form-title');
+            const submitBtn = document.getElementById('demo-submit-btn');
+            const cancelBtn = document.getElementById('demo-cancel-btn');
+            const searchInput = document.getElementById('demo-search');
+            
+            const renderFilms = () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filteredFilms = demoFilms.filter(film => film.title.toLowerCase().includes(searchTerm));
+                filmListEl.innerHTML = '';
+                if (filteredFilms.length === 0) {
+                    filmListEl.innerHTML = `<p class="text-center text-gray-500 text-sm">No films found.</p>`;
+                    return;
+                }
+                filteredFilms.forEach(film => {
+                    const filmCard = document.createElement('div');
+                    filmCard.className = 'p-4 border border-white/10 rounded-lg bg-[var(--n-surface)] flex flex-col sm:flex-row justify-between sm:items-center gap-4';
+                    filmCard.innerHTML = `
+                        <div>
+                            <p class="font-bold text-white">${film.title}</p>
+                            <p class="text-sm text-gray-400">${film.director} (${film.year})</p>
+                        </div>
+                        <div class="flex gap-2 self-end sm:self-center">
+                            <button class="edit-btn text-sm text-cyan-400 hover:underline" data-id="${film.id}">Edit</button>
+                            <button class="delete-btn text-sm text-red-400 hover:underline" data-id="${film.id}">Delete</button>
+                        </div>
+                    `;
+                    filmListEl.appendChild(filmCard);
+                });
+            };
+
+            const resetForm = () => {
+                editingFilm = null;
+                formEl.reset();
+                formTitleEl.textContent = 'Add a New Film';
+                submitBtn.textContent = 'Add Film';
+                cancelBtn.classList.add('hidden');
+            };
+
+            filmListEl.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    const filmIndex = demoFilms.findIndex(f => f.id === id);
+                    if (filmIndex > -1) demoFilms.splice(filmIndex, 1);
+                    renderFilms();
+                }
+                if (e.target.classList.contains('edit-btn')) {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    editingFilm = demoFilms.find(f => f.id === id);
+                    if (editingFilm) {
+                        titleInput.value = editingFilm.title;
+                        directorInput.value = editingFilm.director;
+                        yearInput.value = editingFilm.year;
+                        formTitleEl.textContent = `Editing: ${editingFilm.title}`;
+                        submitBtn.textContent = 'Update Film';
+                        cancelBtn.classList.remove('hidden');
+                        titleInput.focus();
+                    }
+                }
+            });
+
+            formEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const filmData = { title: titleInput.value, director: directorInput.value, year: parseInt(yearInput.value, 10) };
+                if (!filmData.title || !filmData.director || !filmData.year) return;
+                if (editingFilm) {
+                    const filmIndex = demoFilms.findIndex(f => f.id === editingFilm.id);
+                    if (filmIndex > -1) demoFilms[filmIndex] = { ...editingFilm, ...filmData };
+                } else {
+                    const newId = demoFilms.length > 0 ? Math.max(...demoFilms.map(f => f.id)) + 1 : 1;
+                    demoFilms.push({ id: newId, ...filmData });
+                }
+                resetForm();
+                renderFilms();
+            });
+
+            cancelBtn.addEventListener('click', resetForm);
+            searchInput.addEventListener('input', renderFilms);
+            renderFilms();
+        });
+        
+        // --- Demo UI Styles ---
+        const demoStyles = `
+            .demo-input { background: var(--n-glass); border: 1px solid rgba(255,255,255,0.08); color: var(--n-text); border-radius: var(--n-radius-sm); }
+            .demo-input::placeholder { color: var(--n-muted); }
+            .demo-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,255,122,0.1); border-color: var(--n-accent); }
+            .demo-btn { display:inline-flex; align-items:center; justify-content:center; padding: 8px 14px; border-radius:var(--n-radius-sm); background:transparent; border: 1px solid rgba(255,255,255,0.06); color:var(--n-text); font-weight:600; text-transform:uppercase; cursor:pointer; transition: all var(--n-motion-med); font-size: 12px; }
+            .demo-btn-primary { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-color: rgba(255,255,255,0.08); }
+            .demo-btn-primary:hover { background: var(--n-accent); color: var(--n-bg); border-color: var(--n-accent); }
+            .demo-btn-secondary { border-color: rgba(255,255,255,0.1); }
+            .demo-btn-secondary:hover { background: var(--n-surface); }
+        `;
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = demoStyles;
+        document.head.appendChild(styleSheet);
+    </script>
+
+</body>
+</html>
+
